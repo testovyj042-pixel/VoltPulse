@@ -29,8 +29,15 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then
-            echo "No changes"
+            echo "No changes" >> "$GITHUB_STEP_SUMMARY"
           else
             git commit -m "Unpack VoltPulse.zip"
             git push
+            {
+              echo "## VoltPulse распакован"
+              echo ""
+              echo "Файлов в проекте: $(git ls-files | wc -l)"
+              echo ""
+              git ls-files | sed 's/^/- /'
+            } >> "$GITHUB_STEP_SUMMARY"
           fi
