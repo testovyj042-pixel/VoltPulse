@@ -1,0 +1,36 @@
+name: Unpack VoltPulse
+on:
+  push:
+    paths:
+      - 'VoltPulse.zip'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack archive into repository root
+        run: |
+          if [ ! -f VoltPulse.zip ]; then
+            echo "VoltPulse.zip not found, nothing to do"
+            exit 0
+          fi
+          rm -rf /tmp/vp && mkdir -p /tmp/vp
+          unzip -o VoltPulse.zip -d /tmp/vp
+          SRC=/tmp/vp
+          if [ -d /tmp/vp/VoltPulse ]; then SRC=/tmp/vp/VoltPulse; fi
+          cp -a "$SRC"/. ./
+          rm -f VoltPulse.zip
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes"
+          else
+            git commit -m "Unpack VoltPulse.zip"
+            git push
+          fi
